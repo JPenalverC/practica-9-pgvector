@@ -1,0 +1,51 @@
+Carga: 100.010 filas en la tabla (5 tenants sintéticos x 20.000 + las 10 frases)
+   inserción con COPY: 1.4 s · construcción del índice HNSW: 9.0 s
+   tamaño de frases: 157 MB
+   tamaño de frases_embedding_hnsw: 195 MB
+   tamaño de frases_tenant_idx: 664 kB
+
+Latencia de la búsqueda de 2 vecinos (200 consultas, rol app_agente con RLS, medida desde Python e incluyendo la ida y vuelta a la base de datos):
+   tenant 'carga_1' (20.000 vectores), índice HNSW:     mediana   1.90 ms · p95   2.91 ms
+   tenant 'carga_1' (20.000 vectores), búsqueda exacta: mediana   9.47 ms · p95  11.04 ms
+   tenant 'acme' (5 frases):                        mediana   1.71 ms · p95   2.22 ms
+   recall@2 del HNSW frente a la búsqueda exacta: 0.990
+   el HNSW es 5.0 veces más rápido que la búsqueda exacta
+
+Consulta completa en 'acme' (texto -> embedding -> base de datos): 12.4 ms
+   1º: Para restablecer la contraseña entra en el portal y pulsa «He olvidado mi contraseña».
+
+EXPLAIN ANALYZE · tenant 'carga_1', plan elegido por Postgres:
+   Limit (actual time=0.906..0.908 rows=2.00 loops=1)
+     ->  Index Scan using frases_embedding_hnsw on frases (actual time=0.905..0.907 rows=2.00 loops=1)
+           Order By: (embedding <=> '[... 384 números ...]'::vector)
+           Filter: (tenant_id = current_setting('app.tenant_id'::text, true))
+           Index Searches: 1
+   Planning Time: 0.047 ms
+   Execution Time: 0.917 ms
+
+EXPLAIN ANALYZE · tenant 'carga_1', búsqueda exacta (índice vectorial desactivado):
+   Limit (actual time=9.792..9.793 rows=2.00 loops=1)
+     ->  Sort (actual time=9.792..9.792 rows=2.00 loops=1)
+           Sort Key: ((embedding <=> '[... 384 números ...]'::vector))
+           Sort Method: top-N heapsort  Memory: 25kB
+           ->  Bitmap Heap Scan on frases (actual time=1.020..8.535 rows=20000.00 loops=1)
+                 Recheck Cond: (tenant_id = current_setting('app.tenant_id'::text, true))
+                 Heap Blocks: exact=4001
+                 ->  Bitmap Index Scan on frases_tenant_idx (actual time=0.673..0.673 rows=20000.00 loops=1)
+                       Index Cond: (tenant_id = current_setting('app.tenant_id'::text, true))
+                       Index Searches: 1
+   Planning Time: 0.044 ms
+   Execution Time: 9.803 ms
+
+EXPLAIN ANALYZE · tenant 'acme', plan elegido por Postgres:
+   Limit (actual time=0.033..0.033 rows=2.00 loops=1)
+     ->  Sort (actual time=0.032..0.032 rows=2.00 loops=1)
+           Sort Key: ((embedding <=> '[... 384 números ...]'::vector))
+           Sort Method: top-N heapsort  Memory: 25kB
+           ->  Index Scan using frases_tenant_idx on frases (actual time=0.023..0.029 rows=5.00 loops=1)
+                 Index Cond: (tenant_id = current_setting('app.tenant_id'::text, true))
+                 Index Searches: 1
+   Planning Time: 0.113 ms
+   Execution Time: 0.043 ms
+
+Carga sintética borrada: quedan 10 filas.

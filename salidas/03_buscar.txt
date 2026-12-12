@@ -1,0 +1,26 @@
+SQL de la búsqueda (igual para todos los tenants):
+    SELECT texto, embedding <=> %(q)s AS distancia
+    FROM frases
+    ORDER BY embedding <=> %(q)s
+    LIMIT %(k)s
+
+[acme] Consulta: No me acuerdo de mi clave
+   1. similitud 0.570 | Para restablecer la contraseña entra en el portal y pulsa «He olvidado mi contraseña».
+   2. similitud 0.187 | Los portátiles nuevos se solicitan con un ticket al departamento de compras.
+
+[acme] Consulta: ¿Cuándo estáis abiertos?
+   1. similitud 0.354 | El servicio técnico atiende de lunes a viernes de 8 a 18 horas.
+   2. similitud 0.177 | Los portátiles nuevos se solicitan con un ticket al departamento de compras.
+
+[clinica] Consulta: ¿Cuándo estáis abiertos?
+   1. similitud 0.427 | La clínica abre de lunes a sábado de 10 a 20 horas.
+   2. similitud 0.332 | Las citas se pueden cancelar hasta 24 horas antes sin coste.
+
+[clinica] Consulta: ¿Qué horario tenéis?
+   1. similitud 0.428 | Las citas se pueden cancelar hasta 24 horas antes sin coste.
+   2. similitud 0.416 | La clínica abre de lunes a sábado de 10 a 20 horas.
+
+[clinica] Consulta: Me duele muchísimo una muela y es domingo
+   1. similitud 0.266 | La clínica abre de lunes a sábado de 10 a 20 horas.
+   2. similitud 0.226 | Para urgencias dentales fuera de horario llama al teléfono de guardia.
+

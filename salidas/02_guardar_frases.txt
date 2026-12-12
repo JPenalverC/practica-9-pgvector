@@ -1,0 +1,16 @@
+Modelo de embeddings: paraphrase-multilingual-MiniLM-L12-v2 (384 dimensiones, local y gratuito)
+
+Tenant 'acme': 5 frases guardadas
+   [ 1] acme    | [-0.046, +0.052, -0.024, -0.046, ...] (384 números, norma 1.00) | Para restablecer la contraseña entra en el portal y pulsa «He olvidado mi contraseña».
+   [ 2] acme    | [-0.004, -0.050, -0.036, -0.066, ...] (384 números, norma 1.00) | La VPN se conecta con el cliente corporativo y tu usuario de dominio.
+   [ 3] acme    | [-0.035, +0.075, -0.060, +0.012, ...] (384 números, norma 1.00) | Las impresoras de la segunda planta se configuran desde el panel de impresión.
+   [ 4] acme    | [-0.049, -0.067, +0.046, -0.017, ...] (384 números, norma 1.00) | El servicio técnico atiende de lunes a viernes de 8 a 18 horas.
+   [ 5] acme    | [+0.026, +0.023, -0.014, -0.015, ...] (384 números, norma 1.00) | Los portátiles nuevos se solicitan con un ticket al departamento de compras.
+
+Tenant 'clinica': 5 frases guardadas
+   [ 6] clinica | [+0.004, -0.000, -0.046, -0.033, ...] (384 números, norma 1.00) | Las citas se pueden cancelar hasta 24 horas antes sin coste.
+   [ 7] clinica | [-0.068, +0.027, +0.004, +0.009, ...] (384 números, norma 1.00) | La primera revisión y la limpieza son gratuitas.
+   [ 8] clinica | [+0.006, -0.003, -0.049, +0.007, ...] (384 números, norma 1.00) | Trabajamos con las principales mutuas de salud.
+   [ 9] clinica | [+0.005, -0.029, -0.018, -0.005, ...] (384 números, norma 1.00) | La clínica abre de lunes a sábado de 10 a 20 horas.
+   [10] clinica | [-0.054, +0.070, +0.004, -0.031, ...] (384 números, norma 1.00) | Para urgencias dentales fuera de horario llama al teléfono de guardia.
+

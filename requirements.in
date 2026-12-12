@@ -1,0 +1,6 @@
+# Dependencias directas (versiones exactas de todo el entorno en requirements.lock)
+psycopg[binary]==3.3.9
+pgvector==0.5.1
+sentence-transformers==6.3.0
+numpy==2.5.5
+python-dotenv==1.2.4

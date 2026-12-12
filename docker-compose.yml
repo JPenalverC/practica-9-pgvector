@@ -1,0 +1,31 @@
+# PostgreSQL 18 + pgvector 0.8.6 en Docker.
+#   docker compose up -d      -> arranca la base de datos (puerto 5433 del equipo)
+#   docker compose down       -> la para (los datos se conservan en el volumen)
+#   docker compose down -v    -> la para y BORRA los datos
+#
+# Las contraseñas se leen del archivo .env (ver .env.example).
+# Se usa el puerto 5433 porque el 5432 suele estar ocupado por un PostgreSQL instalado en el equipo.
+
+name: practica9-pgvector
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.6-pg18      # versión fija: PostgreSQL 18 con la extensión pgvector 0.8.6
+    container_name: practica9-pgvector
+    environment:
+      POSTGRES_USER: postgres                # administrador (superusuario): solo crea el esquema
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: practica9
+    shm_size: 1g                             # memoria compartida para construir el índice HNSW en paralelo
+    ports:
+      - "127.0.0.1:5433:5432"                # solo accesible desde este equipo
+    volumes:
+      - datos_pg:/var/lib/postgresql         # en PostgreSQL 18 el volumen se monta aquí (no en .../data)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d practica9"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  datos_pg:

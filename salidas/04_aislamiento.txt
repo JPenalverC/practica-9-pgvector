@@ -1,0 +1,42 @@
+0) Como administrador (superusuario, se salta RLS) hay datos de los dos clientes:
+   acme: 5 frases
+   clinica: 5 frases
+
+1) La MISMA consulta sin WHERE, con el rol de la aplicación:
+   [OK] sesión 'acme' ve 5 filas, de los tenants: ['acme']
+   [OK] sesión 'clinica' ve 5 filas, de los tenants: ['clinica']
+   [OK] sin tenant en la sesión, filas visibles: 0
+   [OK] tenant que no existe, filas visibles: 0
+
+2) Intentar LEER datos de otro tenant pidiéndolos explícitamente:
+   [OK] acme pide WHERE tenant_id = 'clinica', filas: 0
+   [OK] acme pide la fila id=6 (es de la clínica), filas: 0
+
+3) Intentar ESCRIBIR o BORRAR datos de otro tenant:
+   [OK] acme inserta una fila con tenant_id = 'clinica': rechazado (42501 InsufficientPrivilege)
+   [OK] acme borra las filas de la clínica, filas borradas: 0
+   [OK] acme cambia su tenant_id con UPDATE: rechazado (42501 InsufficientPrivilege)
+
+4) Intentar SALTARSE la protección desde la aplicación:
+   [OK] desactivar RLS (ALTER TABLE ... DISABLE ROW LEVEL SECURITY): rechazado (42501 InsufficientPrivilege)
+   [OK] borrar la política (DROP POLICY): rechazado (42501 InsufficientPrivilege)
+   [OK] convertirse en administrador (SET ROLE postgres): rechazado (42501 InsufficientPrivilege)
+   [OK] vaciar la tabla entera (TRUNCATE): rechazado (42501 InsufficientPrivilege)
+
+5) El tenant no se 'cuela' entre transacciones de la misma conexión:
+   [OK] tras cerrar la sesión de acme, tenant actual: 
+
+6) Búsqueda por significado: la misma pregunta, 2 resultados, cada tenant solo los suyos:
+   [OK] 'acme' recibe resultados de los tenants: ['acme']
+         1º: El servicio técnico atiende de lunes a viernes de 8 a 18 horas.
+   [OK] 'clinica' recibe resultados de los tenants: ['clinica']
+         1º: La clínica abre de lunes a sábado de 10 a 20 horas.
+
+7) El plan de ejecución muestra el filtro que añade RLS aunque la consulta no lo lleve:
+   Limit
+     ->  Sort
+           Sort Key: ((embedding <=> '[... 384 números ...]'::vector))
+           ->  Seq Scan on frases
+                 Filter: (tenant_id = current_setting('app.tenant_id'::text, true))
+
+Resultado: 16/16 comprobaciones superadas

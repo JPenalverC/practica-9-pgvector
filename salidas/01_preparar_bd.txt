@@ -1,0 +1,21 @@
+PostgreSQL 18.6 (Debian 18.6-1.pgdg12+2) en Docker · extensión pgvector 0.8.6
+
+Tabla frases:
+   id         bigint       NOT NULL  
+   tenant_id  text         NOT NULL  por defecto current_setting('app.tenant_id'::text)
+   texto      text         NOT NULL  
+   embedding  vector(384)  NOT NULL  
+
+Índices:
+   frases_embedding_hnsw  hnsw (embedding vector_cosine_ops)
+   frases_pkey            btree (id)
+   frases_tenant_idx      btree (tenant_id)
+
+Row-Level Security activada: True · forzada también para el propietario: True · propietario: postgres
+   política aislamiento_tenant: USING (tenant_id = current_setting('app.tenant_id'::text, true)) · WITH CHECK (tenant_id = current_setting('app.tenant_id'::text, true))
+
+Rol de la aplicación:
+   app_agente: superusuario=False · se salta RLS=False · crea BD=False · crea roles=False
+   ajuste del rol: hnsw.iterative_scan=strict_order
+   ajuste del rol: plan_cache_mode=force_custom_plan
+   permisos sobre frases: DELETE, INSERT, SELECT
